@@ -4,6 +4,122 @@ Reverse-chronological (newest first). One entry per weekly run. This file is the
 
 ---
 
+## 2026-11-22 — Run 15
+
+### Researched
+
+- **The fetch blocker is now diagnosed, not just observed — fifteenth run.** `WebFetch` on `uvsterile.com.au` failed with `getaddrinfo ENOTFOUND` again. Previous runs recorded this as a mystery (owner item 16). This run read the session's own environment settings and found the cause: the session runs on the **Default cloud environment**, whose network access is set to **limited with an empty allowed-hosts list**. Package registries and MCP servers are allowed; **no ordinary web host is.** That is why fifteen runs have never opened the live site or a single competitor page, and it is a settings fix, not a bug. **The exact remedy is in Needs owner input, item 16 — it is now actionable.**
+- **Rank checking still impossible.** Search remains US-geolocated. Fifteen runs, no rank data.
+- **The local browser is now standard practice**, as run 14 instructed. This run used Chromium for four separate measurements — font request capture, rendered geometry at two viewports, reserved-space-with-images-blocked, and a visual check. It found and then caught a real regression mid-run (see Changed, item 2). Network is blocked, so the browser cannot verify anything that depends on an external request; it verifies markup, layout and request *initiation* only.
+- **Clusters sampled this run:** `funeral-homes` (Australian mortuary infection control), `offices` (commercial/fitout), `machines` buyer cluster (Australian unit supply and pricing), `reseller` buyer cluster (Australian franchise and distributor market). Plus a full technical audit of image loading and the font request path across all 45 pages.
+- **Not reached, carry to run 16:** `places-of-worship`, `sports-clubs`, `cinemas-and-venues`, `bed-and-breakfasts`, `real-estate`, `coaches-and-buses`.
+
+### Found
+
+#### A national authority now backs the site's positioning — and contradicts one claim on it
+
+Two independent searches returned the same Australian source: the **Australian Commission on Safety and Quality in Health Care** fact sheet on emerging environmental cleaning technologies. It is a national government body, not a vendor, and it is the strongest source any run has found on UV-C limits. Its stated limits for free-standing UV machines:
+
+- only surfaces in the **direct line of the light** are treated, and the device may need moving several times to cover a room
+- **not suitable for porous surfaces**
+- long cycle time, and **vacant room only**
+- **should not replace manual cleaning**
+
+**Four of those five are already what the site says**, on nearly every page — line-of-sight appears on all 45, "we work alongside, not instead of, your cleaning team" on 15, and "nobody is in the room during a cycle" on `machines`. The site's honest positioning is now backed by a national authority. That is worth knowing and worth keeping.
+
+**The fifth contradicts live copy.** `gyms-and-fitness` answers *"Can you treat boxing gloves and other porous gear?"* with *"Yes. UV-C **penetrates the porous interior** of gloves, shoes, and pads where wiping cannot reach."* The Commission says UV is not suitable for porous surfaces. Two other pages (`aged-care`, `sunshine-coast`) say UV-C kills what wiping leaves behind "on porous surfaces". `mould-treatment` gets it right — it says UV-C treats the airborne load and the surfaces *around* visible growth, and explicitly does not claim to reach into porous material.
+
+This is **existing owner item 19**, raised five runs ago on wording grounds alone. It now has a national authority on the other side of it, which changes it from a style question to an accuracy question on a page sold to gyms. **Escalated — see Needs owner input.**
+
+#### The porous question is blocking a whole content area, not just one sentence
+
+Searching the reseller cluster turned up **CleanMyBed**, the only *direct* UV-C competitor found in fifteen runs of searching: an Australian franchise built entirely on **bed and mattress sanitising** with UV-C and HEPA, selling to retirement villages, guest houses, boarding schools, student accommodation and apartment complexes — four of which overlap this site's industry pages almost exactly.
+
+Checked the site against it: **"mattress" appears on one page only** (`rental-properties`, twice). Nothing on `hotels`, `bed-and-breakfasts`, `aged-care` or `childcare`. On the face of it that is an obvious content gap with a named competitor already in it.
+
+**It cannot be written yet.** A mattress is a porous item. Any copy claiming mattress treatment runs straight into the contradiction above. **Resolving owner item 19 does not just fix one sentence — it unblocks mattress and soft-furnishing content across at least four industry pages, in the one niche where a direct competitor exists.** That is the highest-value thing on the owner list right now and it is recorded as such.
+
+#### Competitor observations (cannot act on — pricing and guarantees are owner facts)
+
+- **Nobody in Australia publishes UV-C unit pricing.** Searched the machine-buyer cluster directly: Philips/Signify, Whitebox, Ultra-Tech, Medical Search and ProSciTech all quote on request. One listing showed an obvious placeholder price. The Philips Australian trolley leaflet gives coverage (36m² circular / 20m² square, two-arm) and a 1-year warranty but no wattage or price.
+- **The franchise market, by contrast, publishes everything.** `Sanitair` lists territories at about $9,995 including equipment and training, states **no royalties or commissions on turnover** and only a low weekly admin fee, with resales between roughly $55,000 and $360,000. `Mould & Hygiene Solutions` publishes a first-year revenue guarantee. These are advertiser claims on listing sites, unverified — but they are what a prospect comparing business opportunities sees next to `reseller`, and that page states no fee structure at all.
+- **Still no direct service competitor on the Sunshine Coast** selling portable UV-C as a booked treatment. Consistent with runs 1–14.
+- The Philips leaflet stresses an **authorised operator and safeguards**. `machines` already covers this well in body copy — IEC 62471, CE, ICNIRP, 90-minute training, key fob operated from outside the room — so no gap.
+
+#### Technical audit
+
+1. **Every image on the site was missing intrinsic dimensions.** All ten, across nine pages. Measured in Chromium with images blocked, the consequences were real and large — see Changed.
+2. **The webfont was loaded by a CSS `@import` on all 45 pages**, the item run 14 queued for this run.
+3. **Baseline was clean before any edit**: 45 pages, zero failures, zero warnings, matching run 14's result. The harness was rebuilt from scratch with run 14's four recorded harness bugs avoided (`<head\b` not `<head`, strip tags to empty string not space, `<details\b`, and unescaping before length checks). It reproduced run 14's clean baseline exactly, which is the evidence that the harness is right.
+4. `robots.txt` and `sitemap.xml` correct — 45 locs, no duplicates, no `.html`, no future dates.
+
+### Changed
+
+Two commits, **55 files**. No word of copy was altered anywhere on the site; the complete diff is head-block and `<img>` attributes.
+
+1. **`Load the webfonts with a stylesheet link instead of a CSS @import`** — all 45 pages. An `@import` inside a stylesheet is invisible to the browser's preload scanner, so the font CSS could not begin downloading until the parser reached that rule. It now loads via `<link rel="stylesheet">` placed directly after the two font preconnects that were already in the head for exactly this purpose.
+
+   The URL was **lifted out of the `@import` programmatically rather than retyped** — the one risk worth engineering away, since a typo would break the type on every page of a live site. Asserted the href unescapes byte-for-byte back to the original 179-character URL. Verified in Chromium on three pages: imported-rule count 1 → 0, the link resolves to the identical URL, the same font request is still issued, computed body and heading fonts unchanged, scroll height unchanged. Diff shape asserted: exactly one distinct added line across all 45 pages, and the only removed lines are the `@import` and its trailing blank.
+
+2. **`Reserve space for images and defer the ones below the fold`** — ten images across nine pages, now carrying real width and height, `decoding="async"`, and `loading="lazy"` on the six that are measurably below the fold at both 1280×900 and 390×844. The four above the fold at either size are left eager. No `fetchpriority` was added — the LCP element on those pages was not established, and a wrong `fetchpriority="high"` costs more than it gains.
+
+   **Measured effect, images blocked so the reserved box is what is being read:** `mould-treatment`, `summer-mould-brisbane` and `summer-mould-sunshine-coast` reserved **1184×25** and expanded to **1184×420** when the photo arrived — a **395px shove** of everything below, on three mould pages heading into the season they were written for. The home page's unit photo shifted **247px**. Both now reserve the final size.
+
+   **This change broke the layout on the first attempt and was caught before commit.** `width`/`height` attributes are presentational hints that map to CSS `width` and `height`. The inline styles set `width` but never `height`, so the attributes alone took effect literally: the aerial photo on `sunshine-coast` rendered **473×2000** instead of 473×355, and every other image inflated to full intrinsic height. The fix is `height: auto` in each inline style, which hands the ratio back to the attributes and leaves the existing `aspect-ratio` and `max-height` rules in charge. **Run 16 should treat this as a known trap: never add `width`/`height` to an image on this site without `height: auto` beside it.**
+
+   Caught only because rendered geometry was measured before and after rather than assumed. After the fix, **all twenty measurements — ten images × two viewports — are identical to the pre-change baseline.**
+
+**`sitemap.xml` was deliberately not touched.** Runs 8–14 move `lastmod` for "pages that actually changed", and on that reading all 45 would move today. They should not. Both changes are head-block and attribute changes with **zero effect on rendered content**, and `lastmod` is a claim about when the page's content last meaningfully changed. Bumping 45 dates for a font tag and an image attribute would be the clearest possible "sudden mass change" signal on a small static site, and would train Google to discount a signal this site currently uses accurately. **Refinement of the rule for future runs: `lastmod` moves when the content moves, not when the file does.**
+
+### QA performed
+
+Harness rebuilt from scratch and run against the **unmodified baseline first** (45 pages, 0 failures, 0 warnings — matching run 14), then after each change. Checks: `<!DOCTYPE html>` first; exactly one `<html>`/`<head>`/`<body>`; exactly one `<h1>`; open/close balance across all tag types with void elements excluded; every JSON-LD block parsing; `Service`/`Product`/`LocalBusiness`/`Organization` carrying a name; every `FAQPage` question **and** answer present in visible text; schema FAQ count equal to visible `<details>` count; every schema `url`/`image`/`@id`/`logo` free of `.html`; canonical and `og:url` present, extensionless and matching the page's own filename; all five `og:` tags present; `og:image` resolving to a real file; every internal `href` resolving; every `<img>` carrying `alt`; phone, email and ABN present on every page; title and description measured after HTML-unescaping; no duplicate title or description across any two pages; `sitemap.xml` parsing with one `<loc>` per page, no `.html`, no duplicates, no future `lastmod`, no page missing.
+
+**45 pages, zero failures, zero warnings — on the baseline and after both commits.**
+
+Specific to this run:
+
+- **Rendered geometry measured at two viewports before and after** the image change: twenty of twenty identical. This is what caught the regression.
+- **Reserved-space measurement with images blocked**, before and after, proving the CLS claim rather than asserting it.
+- **Font mechanism verified in the browser** on `index`, `machines` and `funeral-homes`: import-rule count, link href, request issued, computed fonts, scroll height.
+- **URL byte-identity asserted** between the old `@import` URL and the new unescaped href.
+- **Diff shape asserted on both commits.** Font commit: one distinct added line across 45 pages. Image commit: `0` changed lines that are not `<img>` lines.
+- **Per-page integrity counts asserted file by file against `HEAD`** on all 45 pages: phone, email, ABN, `gtag`, `_honey`, `formsubmit.co`, `<form>`/`</form>`, `application/ld+json` block count, `<details` count. No mismatches.
+- `vercel.json`, `main.js`, `styles.css`, `robots.txt`, `site.webmanifest` confirmed untouched by direct `git diff`. `cleanUrls` intact; no `.html` href anywhere on the site.
+- Screenshots reviewed on `index` and `summer-mould-brisbane` (scrolled, to confirm the lazy image loads and renders at 420px).
+
+**Git note:** started attached to `main` at `origin/main`, clean tree.
+
+### Deliberately NOT done
+
+- **Did not touch the `gyms-and-fitness` porous claim**, despite now having a national authority contradicting it. It is owner copy making a factual claim about what the product does, which is explicitly not the agent's to change. Escalated as item 19 instead.
+- **Did not write mattress or soft-furnishing content** for `hotels`, `bed-and-breakfasts`, `aged-care` or `childcare`, though a named direct competitor occupies exactly that niche and the gap is real. Every sentence of it depends on the unresolved porous question. Writing it now would multiply a contradiction across four more pages instead of one.
+- **Did not write a funeral-homes answer.** The research was solid and the source authoritative, but four of its five findings are already on the page in some form, and the fifth is the porous one. Run 14's warning against restating the same boundary in another variation applies directly.
+- **Did not add an operator-licensing answer to `machines`**, though "do I need a licence to run this in Australia?" is a genuine purchase-blocking question the page does not answer. No source found that establishes the answer, and inventing a regulatory position on a page that sells a device is exactly the wrong place to guess. **New owner item 24.**
+- **Did not add `fetchpriority="high"`** to the above-fold images. The LCP element on those pages has not been established and guessing wrong makes things slower.
+- **Did not bump 45 `lastmod` dates.** Reasoning above.
+- **Did not add `publisher.logo`** to the four `Article` blocks. Google dropped the logo requirement for Article; the gain is now negligible and it would mean asserting a logo image size this run cannot verify.
+- **Did not create a new page — fifteenth run running.** `student accommodation` and `boarding schools` surfaced as an uncovered audience via the CleanMyBed overlap and are the first genuinely new page candidate in several runs, but with no rank or volume data and the porous question open, building it now would be speculation. **Queued as a real candidate for run 16.**
+- **Did not change any title or meta description.** All 45 unique and within length; without rank or CTR data this is churn.
+- **Did not reconcile the room treatment time (item 8), now in its thirteenth run**, the coach-duration conflict (item 11, eleventh), the location-page naming question (item 15, eighth), the two pest claims (item 17), the `offices` treatment log (item 18), the gyms "penetrates" wording (item 19 — escalated but not edited), the unit coverage figure (item 20) or the `salons-and-beauty` compliance strip (item 23).
+- **Did not cite a regulation number, clause, version or guideline edition** anywhere. Run 11's rule, fifth run holding.
+- **No pricing, guarantee, inspection offer, payback figure or earnings claim added.** Owner items 5, 6, 13 and 14 — and note that this run found competitors publishing exactly those things, which makes the temptation worse, not better.
+- **Did not call `create_environment` or `update_environment`** to unblock the network, though the tools are available and the diagnosis is certain. Both require the owner to approve a change to a stored environment, nobody is watching a scheduled run, and it changes something outside this session that the standing instructions do not ask for. Reported instead — which is also what the environment documentation says to do when the person is not there to approve.
+
+### Needs owner input
+
+**Item 19 — now the highest-value item on this list, and no longer just a wording question.** `gyms-and-fitness` tells gym operators that *"UV-C penetrates the porous interior of gloves, shoes, and pads where wiping cannot reach."* The Australian Commission on Safety and Quality in Health Care states UV is **not suitable for porous surfaces**. One of those is wrong on a live commercial page. Two further pages (`aged-care`, `sunshine-coast`) use softer versions of the same claim. **What the agent needs:** what the unit actually achieves on porous items, in whatever terms are defensible — surface deactivation only, a given depth, nothing at all. **What it unlocks:** the correct wording on three live pages, and mattress and soft-furnishing content on `hotels`, `bed-and-breakfasts`, `aged-care` and `childcare` — the one niche where a direct Australian UV-C competitor (CleanMyBed) already operates.
+
+**Item 16 — diagnosed, and the fix is five minutes.** Fifteen runs have never opened the live site or a competitor page. The cause is this session's cloud environment: network access is **Limited with an empty allowed-domains list**. To fix: open the cloud environment menu in the session title bar → **Edit** → **Network access**, and add the domains the agent should reach under **Allowed domains**, leaving **Allow package managers** ticked. At minimum `uvsterile.com.au`. Adding the search domains competitors appear on would also let the agent open competitor pages for the first time. Steps: https://code.claude.com/docs/en/cloud-environments#network-access — **until this is done, the agent is auditing the repo, not the live site, and cannot confirm that what is in git is what Vercel is serving.**
+
+**Item 24 (new) — is any licence, certification or registration required to operate the unit commercially in Australia?** `machines` tells a buyer that training is included and the unit is IEC 62471 / CE / ICNIRP compliant, but never answers whether the *operator* needs anything. It is a reasonable question from someone about to buy a 250W UV device to use on other people's premises, and no search this run established the answer. If there is a clear answer, it belongs in the `machines` FAQ.
+
+**Item 25 (new) — should `reseller` state its fee structure?** Competing Australian franchises publish entry cost, royalty position and in one case a revenue guarantee. `reseller` states none of these. Whether that is deliberate is an owner call; if there is a published position (for example "no royalties on turnover"), it is a strong trust signal and the agent can add it to the page on request.
+
+Items 2, 3, 7, 9, 10, 12, 13, 14, 17, 18, 20 and 23 all stand with **no action taken** — live-site confirmation, published reviews with attribution, a Google Business Profile, third-party accreditation, the HVAC operating-cost argument, the materials/fade answer, whether the caravan and boat detailers are competitor or channel, the credited inspection offer Electrodry runs, Electrodry's published mould guarantee, the two pest claims, the `offices` treatment log, the unit coverage figure and the `salons-and-beauty` compliance strip. See runs 1–14.
+
+---
+
 ## 2026-11-15 — Run 14
 
 ### Researched

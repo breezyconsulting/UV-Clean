@@ -4,6 +4,127 @@ Reverse-chronological (newest first). One entry per weekly run. This file is the
 
 ---
 
+## 2026-11-29 — Run 16
+
+### Researched
+
+- **Network: search works, fetching still does not — sixteenth run.** `WebFetch` on `uvsterile.com.au` returned `getaddrinfo ENOTFOUND` again, and the tool's own error text now names the cause directly: the host is outside this session's allowed network domains. Run 15's diagnosis is confirmed by the tool itself. **Owner item 16 stands, unchanged and still a five-minute fix.** No further fetches were attempted. Sixteen runs, and the agent has never read the live site or opened a competitor page.
+- **Rank checking still impossible.** Search remains US-geolocated. Sixteen runs, no rank data.
+- **Local browser used as standard practice**, per runs 14 and 15. Four measurements this run: computed styles on every link added, rendered geometry at two viewports, horizontal-overflow comparison against `HEAD`, and screenshots. It produced one false positive that is worth recording (see Technical).
+- **Clusters sampled this run:** `sports-clubs` (Australian club-sport infection control), `bed-and-breakfasts` (Australian small-accommodation turnover standards), `real-estate` / `rental-properties` / `post-tenant` (Queensland minimum housing standards), `coaches-and-buses` (Australian coach and depot hygiene), `cinemas-and-venues` (Australian cinema seat disinfection), plus the Sunshine Coast head term again.
+- **Not reached, carry to run 17:** `veterinary`, `childcare`, `water-damage`, `post-illness`, `boats-and-marine`, `caravans-and-rvs`, `odour-elimination`, `hvac-air-conditioning`.
+
+### Found
+
+#### The research confirmed existing copy rather than contradicting it — which is the good outcome
+
+Queensland's minimum housing standards were the strongest lead of the run: they have applied to all rental premises since September 2024, one requirement is that the premises be free of vermin, damp and mould, and the duty sits with the lessor, provider or agent both at move-in and during the tenancy, except where the tenant caused it. A musty smell is widely described as an indicator of mould, but **no source says odour alone is a breach.**
+
+Checked the site against that. `post-tenant` already answers *"Does this help us meet the minimum housing standards?"* and answers it **more carefully than most of the sources do** — it names the September 2024 start, states the free-from-damp-and-mould requirement with the tenant-caused exclusion, splits the surface half from the repair half, and explicitly says a treatment and its log are **not a compliance certificate and should not be presented to a tenant as one.** Nothing to change. Recording it because a future run researching this cluster will find the same sources and should know the page is already correct and deliberately bounded.
+
+`rental-properties` and `real-estate` do not mention the standards at all. That is **defensible and was left alone**: `rental-properties` is written for short-stay and holiday letting, where general-tenancy standards do not apply, and duplicating `post-tenant`'s answer onto `real-estate` would create the near-duplicate content runs 12–14 have been avoiding.
+
+#### The link graph's last structural weakness is closed
+
+Run 14 found and fixed five invisible in-prose links, and left six pages on exactly one contextual inbound link, all of them from the home page. Run 15 did not get to them. Re-measured from a clean rebuild this run: **the same six, unchanged** — `bed-and-breakfasts`, `cinemas-and-venues`, `coaches-and-buses`, `funeral-homes`, `places-of-worship`, `sports-clubs`.
+
+A page whose only contextual inbound link is the home page is reachable, but it sits outside the topic neighbourhood that gives an internal link its value. All six are now on two. **No page on the site is on a single contextual inbound link any more.** Full distribution is unchanged elsewhere: `book` 44 in, `contact` 29, `sunshine-coast` 24, `brisbane` 18, `gold-coast` 16, `mould-treatment` 14, `index` 12 in / 37 out.
+
+**Why these particular links and not six easy ones.** The obvious move was to add a fifth tile to each location page's four-card "where we fit here" grid. That was rejected: those grids are tightly themed to the four largest local audiences, and adding a funeral-home or community-hall card to `noosa` would assert a local client type no run can verify. Industry-to-industry adjacency needed no new claim — every link lands in an existing FAQ answer or body paragraph, and in four of six cases the two pages already describe the same job from opposite ends.
+
+#### Competitor and market observations (recorded, not acted on)
+
+- **Still no direct UV-C service competitor on the Sunshine Coast — sixteenth run.** The head term returned Signify's international UV-C service pages, a Noosa commercial cleaner from the COVID period, Sanitair (aircon), Initial (Brisbane-based commercial hygiene) and UV-Guard (manufacturer). No one selling portable UV-C as a booked local treatment. Consistent with runs 1–15.
+- **Queensland's transport regulator publishes an interior-cleanliness standard for route and school bus services** — interior trim not soiled or dusty enough to discomfort a passenger, and the interior compartment free of odour. If accurate it is a direct, concrete hook for `coaches-and-buses`, and the odour half is exactly what the site sells. **Not written.** It was read from a search summary of a PDF this run cannot open, it covers route and school services rather than charter touring, and asserting a regulator's requirement on a live commercial page from an unverified snippet is the kind of guess run 15 refused on operator licensing. **New owner item 26.**
+- **Between-session cinema disinfection is publicly contested.** Australian chains described thorough seat cleaning between sessions during COVID; a US trade piece now characterises that practice as "hygiene theater" once mandates lapsed. `cinemas-and-venues` sells between-session turnover, so the counter-argument is live in the market. The page's existing bed-bug answer is already honest about what a pass does and does not do for a seat, which is the right footing. No change.
+- **No Australian standard for B&B or guesthouse turnover, and none for community sports clubs.** For clubs the only Australian evidence is a single outbreak report in a professional football club, which the authors attributed to inadequate hygiene procedures and said is managed through hygiene education and environmental hygiene practices. `sports-clubs` already states the contact-sport guidance and says plainly that none of it involves us. Nothing shippable on either.
+
+#### Technical
+
+1. **Baseline clean before any edit**: 45 pages, zero failures, zero warnings. The harness was rebuilt from scratch with run 14's four recorded bugs avoided (`<head\b` not `<head`, strip tags to the empty string not a space, `<details\b`, unescape before length checks). **It reproduced runs 14 and 15's clean baseline exactly, which is the evidence that the harness is right and not that the site was checked leniently.**
+2. **Run 14's invisible-link fix has held.** Swept all 45 pages for an inline link outside a FAQ answer or a guide article carrying neither a component class nor an inline colour style. **One hit, and it is not a defect:** the `<video>` fallback link on `index`. Run 14's five fixes are all still styled. This is now a standing check in the harness.
+3. **A browser false positive worth recording.** `document.documentElement.scrollWidth` reports 780 against a 390 viewport on every page, which reads as "content wider than screen". **There is no horizontal scroll.** The off-canvas mobile nav is `position: fixed` with `transform: translateX(390px)`, parked off-screen, and `body` carries `overflow-x: hidden`, which contains it — `window.scrollX` stays at 0 after scrolling to 9999. **Rule for run 17: test horizontal overflow by attempting to scroll and reading back `window.scrollX`, never by comparing `scrollWidth` to the viewport.** Confirmed identical to `HEAD` on all six edited pages before concluding anything.
+4. `robots.txt` and `sitemap.xml` correct — 45 locs, no duplicates, no `.html`, no future dates.
+
+### Changed
+
+Two commits, **7 files**. Every change is additive prose plus an anchor; the only words removed anywhere were a serial comma's worth on `brisbane`.
+
+1. **`Give the six single-inbound-link industry pages a contextual inbound link`** — six pages edited, six links added, each target gaining a second contextual inbound link from the page a reader would plausibly land on first:
+
+   - **`hotels` → `bed-and-breakfasts`.** The "hundreds of rooms" answer covered scaling up and nothing else. It now names the opposite case — a handful of rooms, one unit, scheduled around weekend turnovers rather than a daily flip — which is what the B&B page itself describes ("Sunday afternoon or Monday morning after weekend guests depart"). A guesthouse owner landing on `hotels` was previously left there.
+   - **`brisbane` → `cinemas-and-venues`.** The multi-site answer already listed office portfolios, clinic networks and retail chains and linked two of them. Venue groups joined the list. Reciprocally supported: `cinemas-and-venues` already tells a chain that "most of our Brisbane work is multi-site, which suits a chain."
+   - **`places-of-worship` → `funeral-homes`**, in the timing-requirements answer — a funeral home works to its own viewing and service schedule.
+   - **`funeral-homes` → `places-of-worship`**, in the body paragraph that already names chapel spaces after large-attendance funerals — where the service itself is held in a church or community hall, that building is treated on the same basis.
+   - **`gyms-and-fitness` → `sports-clubs`**, inside the tinea answer, which is already the site's best writing on change-room limits.
+   - **`fleet-vehicles` → `coaches-and-buses`**, in the unit-portability answer, on depot work.
+
+   **The anchor on `fleet-vehicles` was chosen to avoid owner item 11.** The obvious place was the sentence reading "Coach: 3–4 minutes", which still contradicts `coaches-and-buses` headlining "A full coach, clean in 60 seconds". Linking from that sentence would have put the contradiction a single click apart for a reader. The link went in the portability answer instead. **Item 11 now blocks the natural link as well as the copy fix.**
+
+   Every FAQ edit was mirrored into the page's `FAQPage` JSON-LD in the same pass, since the schema answer and the visible answer must stay identical.
+
+2. **`Move sitemap lastmod for the six pages whose copy changed`** — asserted that the only changed characters in `sitemap.xml` are inside `<lastmod>` elements, and that the line count is unchanged. Run 15's refinement applied: `lastmod` moves when the content moves. These are copy changes, so it moves; run 15's font and image commits were not, so it did not.
+
+### QA performed
+
+Harness rebuilt from scratch and run against the **unmodified baseline first** (45 pages, 0 failures, 0 warnings — matching runs 14 and 15), then after the edits. Checks: `<!DOCTYPE html>` first; exactly one `<html>`/`<head>`/`<body>`; exactly one `<h1>`; open/close balance across all tag types with void and self-closing elements excluded; every JSON-LD block parsing; `Service`/`Product`/`LocalBusiness`/`Organization` carrying a name; every `FAQPage` question **and** answer present in visible text; schema FAQ count equal to visible `<details>` count; every schema `url`/`image`/`@id`/`logo` free of `.html`; canonical and `og:url` present, extensionless and matching the page's own filename; all five `og:` tags present; `og:image` resolving to a real file; every internal `href` resolving; every `<img>` carrying `alt`; phone, email and ABN present on every page; title and description measured after HTML-unescaping; no duplicate title or description across any two pages; `sitemap.xml` parsing with one `<loc>` per page, no `.html`, no duplicates, no future `lastmod`, no page missing.
+
+**45 pages, zero failures, zero warnings — on the baseline and after both commits.**
+
+Specific to this run:
+
+- **Word-level diff of every changed line**, anchors stripped, printing exactly which words were removed anywhere in the file. Total removals across all 7 files: `networks and` → `networks,`, `offices and` → `offices,`, and sentence-final punctuation absorbed into the appended sentences. **No sentence of existing copy was rewritten or lost.**
+- **Computed style read back in Chromium for all six new links**, with every `<details>` forced open. All six: `rgb(107, 63, 255)` — the `--uv` violet — with `text-decoration: underline`, against a parent colour of `rgba(11, 14, 26, 0.65)`. **This is the run-14 defect check, applied before commit rather than discovered later.** The `funeral-homes` link sits in body prose outside any FAQ, so it carries the inline-style pattern lifted from `index`; the other five sit in `<details><p>` where `.faq details p a` reaches them.
+- **Horizontal-overflow and layout comparison against `HEAD`** at 390px and 1280px on all six edited pages: `scrollWidth` identical to baseline on every one, which is what established the overflow as pre-existing and then as not a defect at all.
+- **Per-page integrity counts asserted file by file against `HEAD`** on all six edited pages: phone, email, ABN, `gtag(`, `_honey`, `formsubmit.co`, `<form>`/`</form>`, `application/ld+json` block count, `<details`, `<summary>`, `<img>`, `<script>`. **Zero mismatches** — the forms, honeypot, analytics and business facts are byte-for-byte what they were.
+- **ABN verified as 78 059 411 175 on all 45 pages**, phone as 0417 631 743, email as uvsterileaustralia@gmail.com.
+- `vercel.json`, `main.js`, `styles.css`, `robots.txt`, `site.webmanifest` confirmed untouched by direct `git diff`. `cleanUrls` intact. **No `.html` href anywhere on the site.**
+- Screenshots reviewed on `hotels` and `funeral-homes` at both viewports.
+- **Link graph re-measured after the edits** from the same clean rebuild: six targets at 2 inbound, no page left at 1.
+
+**Git note:** started attached to `main` at `origin/main`, clean tree. Two commits, pushed to `origin/main` and live via Vercel.
+
+### Deliberately NOT done
+
+- **Did not write the Queensland bus interior-odour answer for `coaches-and-buses`**, though it is the most concrete regulatory hook found in several runs and the odour half is squarely what this business sells. Read from a search summary of a PDF this session cannot open, and scoped to route and school services rather than charter touring. **Owner item 26.**
+- **Did not add the minimum housing standards to `rental-properties` or `real-estate`.** `post-tenant` already answers it well; short-stay letting is outside the standards; a second version would be near-duplicate content.
+- **Did not create a new page — sixteenth run running.** `student accommodation` / `boarding schools`, queued by run 15 off the CleanMyBed overlap, was not built. It is a bed-and-mattress proposition, every sentence of it runs into the unresolved porous question (**item 19**), and there is still no rank or volume data. Building it now would be speculation stacked on a contradiction. **Still a real candidate; still blocked on item 19.**
+- **Did not touch the `gyms-and-fitness` porous claim**, despite editing that very page's tinea answer this run and having a national authority on the other side of it. It is owner copy making a factual claim about what the product does. **Item 19, sixth run, and still the highest-value item on the list.**
+- **Did not write mattress or soft-furnishing content** for `hotels`, `bed-and-breakfasts`, `aged-care` or `childcare` — same blocker, and note that this run edited `hotels` and pointed it at `bed-and-breakfasts`, which makes the missing mattress content more visible, not less.
+- **Did not change the `visibility` of the closed off-canvas nav.** It computes to `visibility: visible` while parked off-screen, so its links plausibly remain in the keyboard tab order on all 45 pages. That is an accessibility question, not an SEO one; it would mean a shared design-system change across every page; and this run has not verified that focus actually reaches them. **Queued for run 17 as a verify-first item, not a fix-first one.**
+- **Did not add a fifth card to any location page's grid.** Reasoning above — it would have meant asserting unverifiable local client types to hit a link-graph number.
+- **Did not change any title or meta description.** All 45 unique and within length; without rank or CTR data this is churn. Eighth run holding.
+- **Did not cite a regulation number, clause, version or guideline edition** anywhere. Run 11's rule, sixth run holding — and it is what stopped the bus-standard answer.
+- **No pricing, guarantee, inspection offer, payback figure or earnings claim added.** Owner items 5, 6, 13, 14, 25.
+- **Did not reconcile** the room treatment time (**item 8**, fourteenth run), the coach duration conflict (**item 11**, twelfth — and it blocked a link this run, not just copy), the location-page naming question (item 15, ninth), the two pest claims (item 17), the `offices` treatment log (item 18), the unit coverage figure (item 20) or the `salons-and-beauty` compliance strip (item 23).
+- **Did not call `create_environment` or `update_environment`** to unblock the network. Both need the owner to approve a change to a stored environment, nobody is watching a scheduled run, and it changes something outside this session that the standing instructions do not ask for. Reported instead — run 15's reasoning, unchanged.
+
+### Needs owner input
+
+**Item 19 — sixth run, still the highest-value item here.** `gyms-and-fitness` tells gym operators that *"UV-C penetrates the porous interior of gloves, shoes, and pads where wiping cannot reach."* The Australian Commission on Safety and Quality in Health Care states UV is **not suitable for porous surfaces**. One of those is wrong on a live commercial page, and two further pages (`aged-care`, `sunshine-coast`) use softer versions of the same claim. **What the agent needs:** what the unit actually achieves on porous items, in whatever terms are defensible — surface deactivation only, a given depth, or nothing at all. **What it unlocks:** correct wording on three live pages, plus mattress and soft-furnishing content on `hotels`, `bed-and-breakfasts`, `aged-care` and `childcare`, and the `student accommodation` page now queued for a second run. One answer clears the largest blocked content area on the site.
+
+**Item 16 — sixteenth run, and the tool now names the cause itself.** `WebFetch` on `uvsterile.com.au` fails because the host is outside this session's allowed network domains. Fix: cloud environment menu in the session title bar → **Edit** → **Network access** → add domains under **Allowed domains**, leaving **Allow package managers** ticked. At minimum `uvsterile.com.au`. Adding the search domains competitors appear on would let the agent open a competitor page for the first time in sixteen runs. Steps: https://code.claude.com/docs/en/cloud-environments#network-access — **until this is done the agent audits the repo, not the live site, and cannot confirm that what is in git is what Vercel is serving.**
+
+**Item 11 — twelfth run, and it now costs more than tidiness.** `coaches-and-buses` headlines "A full coach, clean in 60 seconds"; `fleet-vehicles` states "Coach: 3–4 minutes" in copy and in FAQ schema. This run had to route a contextual link around that sentence to avoid putting the contradiction one click apart for a reader. **It is the cheapest item on this list to answer: which number is right?**
+
+**Item 26 (new) — does Queensland's interior-cleanliness standard for buses apply to your charter and tour work, and is "free of odour" really in it?** The state transport regulator appears to publish cosmetic standards for route and school bus services requiring interior trim not be soiled enough to discomfort a passenger and the interior compartment be free of odour. If that is right, and if it reaches charter operators too, it is the most concrete compliance hook on the site for a page that currently has none — and the odour requirement is exactly what a UV-C pass is sold on. The agent cannot open the document to verify it. **If you can confirm it, this becomes a strong `coaches-and-buses` answer next run.**
+
+**Item 24 — is any licence, certification or registration required to operate the unit commercially in Australia?** `machines` tells a buyer training is included and the unit is IEC 62471 / CE / ICNIRP compliant, but never answers whether the *operator* needs anything. A reasonable question from someone about to buy a 250W UV device to use on other people's premises. No search has established it.
+
+**Item 25 — should `reseller` state its fee structure?** Competing Australian franchises publish entry cost, royalty position and in one case a revenue guarantee. `reseller` states none. If there is a published position (for example "no royalties on turnover"), it is a strong trust signal the agent can add on request.
+
+Items 2, 3, 7, 9, 10, 12, 13, 14, 17, 18, 20 and 23 all stand with **no action taken** — live-site confirmation, published reviews with attribution, a Google Business Profile, third-party accreditation, the HVAC operating-cost argument, the materials/fade answer, whether the caravan and boat detailers are competitor or channel, the credited inspection offer Electrodry runs, Electrodry's published mould guarantee, the two pest claims, the `offices` treatment log, the unit coverage figure and the `salons-and-beauty` compliance strip. See runs 1–15.
+
+### Suggested next run
+
+1. **Rotate to the untouched clusters**: `veterinary`, `childcare`, `water-damage`, `post-illness`, `boats-and-marine`, `caravans-and-rvs`, `odour-elimination`, `hvac-air-conditioning`. Several have not been sampled in four or more runs.
+2. **Verify the off-canvas nav focus question before touching it.** Tab through a page in Chromium with the menu closed and see whether focus lands on the hidden links. If it does, that is a real 45-page fix worth making carefully; if it does not, close the item and stop reopening it.
+3. **Second-order link quality, now that no page is on a single inbound link.** The next weakness is the pages at 2 inbound where one is still `index`. Worth measuring whether any of them deserve a third from a genuine neighbour, and worth resisting where they do not.
+4. **If item 19 comes back answered, drop everything else and do that first** — it fixes three live pages and unblocks a content area spanning five more.
+5. **If item 16 comes back done**, the first job is to diff the live site against the repo. Sixteen runs have assumed Vercel is serving what is in git.
+
+---
+
 ## 2026-11-22 — Run 15
 
 ### Researched

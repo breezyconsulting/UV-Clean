@@ -4,6 +4,136 @@ Reverse-chronological (newest first). One entry per weekly run. This file is the
 
 ---
 
+## 2026-12-06 — Run 17
+
+### Researched
+
+- **Network: search works, fetching still does not — seventeenth run.** `WebFetch` on `uvsterile.com.au` returned `getaddrinfo ENOTFOUND`, with the tool again naming the cause: the host is outside this session's allowed network domains. **Owner item 16 stands, unchanged, still a five-minute fix.** Seventeen runs, and the agent has never read the live site or opened a competitor page.
+- **Rank checking still impossible.** Search remains US-geolocated. Seventeen runs, no rank data.
+- **Clusters sampled this run:** `veterinary` (Australian/UV-C evidence on parvovirus and kennel surfaces), `caravans-and-rvs` (Queensland humidity, stored-van mould and odour), `childcare` (outbreak cleaning obligations), `hvac-air-conditioning` (coil vs duct UV-C), `boats-and-marine` (cabin mould and odour).
+- **Reviewed but not researched, carry to run 18:** `water-damage`, `post-illness`, `odour-elimination`. FAQ coverage on all three was read and is sound; no search was spent on them.
+- **Local browser used heavily, and it is what found this run's defect.** Nine measurement passes. It also overturned a conclusion recorded in run 16 — see Technical.
+
+### Found
+
+#### The mobile menu has never opened, on any page
+
+This is the largest defect found in seventeen runs, and it is not an SEO defect — it is the primary navigation being dead on phones.
+
+Every page's JS does `navLinks.classList.toggle('is-open')`. Every page's CSS matches `.nav-links.open`. **The two have never agreed.** Tapping the hamburger at mobile width:
+
+- adds class `is-open` — which no CSS rule matches
+- sets `aria-expanded="true"`
+- sets `body.style.overflow = 'hidden'`
+- leaves the panel at `transform: translateX(390px)`, off-screen
+
+So a phone visitor taps the menu, **nothing appears, and the page stops scrolling** until they happen to tap the button again. Verified by clicking `.nav-toggle` in Chromium at 390px on all 45 pages: identical on every one, `MENU VISIBLE = false`. The site's whole internal link graph — the thing the last four runs have been carefully building — has been unreachable by menu on mobile the entire time.
+
+Uniformity was total and is what made the fix safe: all 45 pages had exactly one `.nav-links.open` rule, none had `.nav-links.is-open`, all 45 had exactly two `is-open` occurrences in JS, and `.nav-links.open` was the only `.x.open` selector anywhere on the site.
+
+#### Two further defects with the same root cause
+
+The closed panel is `position: fixed`, `translateX(100%)`, `visibility: visible`, not `inert`, no `aria-hidden`:
+
+1. **Its six links were in the keyboard tab order while off-screen**, on all 45 pages. Tabbing from the logo at 390px put focus on Home, About, Buy a Unit, Become a Reseller, Contact and Book a Treatment — all at `x=406`, outside a 390px viewport. This is run 16's queued "verify first" item, now **verified real and fixed**.
+2. **It leaves 390px of empty horizontal scroll** at mobile width on all 45 pages. Proven by setting the panel to `display: none` in the browser: scroll drops to 0 on 44 pages, and to 109 on `index`, where the marquee contributes the remaining 109 independently. **Not fixed — see Technical and Deliberately NOT done.**
+
+#### Research confirmed existing copy rather than contradicting it
+
+- **`veterinary`.** No Australian guidance or canine-parvovirus surface study for UV-C exists. The nearest evidence is porcine parvovirus on hard surfaces at a high dose, with **markedly reduced efficacy on porous material** — which is the same seam as item 19, from a different direction. Run 13's bounded parvovirus wording holds and was left alone.
+- **`hvac-air-conditioning`.** The page's existing position — that the coil, not the ductwork, is where growth happens, and that in-duct lamps are a different product — matches what the trade literature argues. Australian evidence is vendor case studies only. Nothing to change.
+- **`caravans-and-rvs` / `boats-and-marine`.** Only retailer and forum material. Both pages already answer the stored-van and cabin recurrence questions. The one unused detail — cushions stored flat trapping moisture against the berth — is a soft-furnishing claim and runs straight into item 19.
+- **`childcare`.** The one real gap, and it was acted on. Two independent searches confirm that once a service notifies an outbreak the **local public health unit advises on the cleaning procedure**, and that an outbreak **can call for a clean beyond routine daily practice**. The page's own "Pathogens of Concern" strip names hand-foot-and-mouth and gastro outbreaks, and the copy already offers logs for outbreak notifications — but no answer said what a pass does in the week a centre is actually in an outbreak, which is when a director searches.
+
+### Technical
+
+1. **Baseline clean before any edit**: 45 pages, 0 failures. Harness rebuilt from scratch with runs 14–16's four recorded bugs avoided (`<head\b` not `<head`, strip tags to the empty string, `<details\b`, unescape before length checks). It reproduced runs 14–16's clean baseline exactly.
+2. **Run 16's horizontal-overflow conclusion was wrong, and I reproduced the same error before catching it.** Run 16 recorded that `window.scrollX` "stays at 0 after scrolling to 9999" and concluded the overflow was a false positive. It does not stay at 0 — it reaches 390. **The cause is that reading `window.scrollX` inside the same `evaluate()` call that performs `scrollTo` returns the pre-scroll value**, because the scroll has not been applied yet. My first test made this exact mistake and printed 0. Read after a separate round trip, every page returns 390. **Rule for run 18, replacing run 16's: scroll, then read back `scrollX` in a later task (`waitForTimeout` between the two calls), never synchronously in the same `evaluate`.** Run 16's instinct — never infer overflow from `scrollWidth` — was right; its verification method was not.
+3. **The regex check for invisible in-prose links is useless on this site; the browser check is authoritative.** The regex (no inline class or style on the `<a>`) flags **144** links. Computed-style comparison in Chromium with every `<details>` forced open flags **zero**: all 144 are reached by component CSS selectors. Run 14's five fixes are all still styled. **Run 18 should not spend time on the regex warnings — they are a known-benign 144/145.**
+4. **`overflow-x: hidden` on `html` fixes the 390px overflow and breaks the sticky nav.** Tested as a candidate: horizontal scroll goes to 0, focus is clean, the menu opens — and `.nav` stops sticking (measured `top=-1200` after scrolling 1200px, against `top=0` required). Rejected. The parked panel is `position: fixed`, so `body { overflow-x: hidden }` cannot clip it, and `visibility: hidden` alone does not remove its scroll extent (tested: still 390).
+5. `robots.txt` and `sitemap.xml` correct — 45 locs, no duplicates, no `.html`, no future dates.
+
+### Changed
+
+Two commits, **46 files**.
+
+1. **`Fix the mobile menu, which never opened on any page`** — 45 files, the identical five-line change on every one, verified identical by diffing each file's changed lines and grouping them (45 × the same three added and two removed lines, no page different):
+
+   - `.nav-links.open` → `.nav-links.is-open`, matching the JS, which also clears the scroll lock and the aria state on close.
+   - `visibility: hidden` on the closed panel, so its six links leave the tab order.
+   - `visibility` added to the existing transition, so the 0.35s slide is unchanged.
+
+   The `visibility` declarations sit **inside** the existing `@media (max-width: 860px)` block, so the desktop nav rule is untouched. No new CSS variable, class or component was introduced; `is-open` is the name the JS already used.
+
+2. **`Answer what a treatment adds during a childcare outbreak`** — `childcare` gains an eighth FAQ entry, mirrored into the `FAQPage` schema in the same pass, plus the sitemap `lastmod` move. It puts the public health unit's instructions first, repeats the clean-first sequence the `schools` page already sets out, names the surfaces the pass is for, and says plainly what it does not do — it does not shorten an exclusion period. Links to `schools`, which already linked back here, making the pair reciprocal. **No regulation, clause or edition cited** (run 11's rule, seventh run holding). **No claim about soft toys, mats or any porous item** — item 19.
+
+   Sitemap `lastmod` moved for `childcare` only. Run 15's refinement applied: it moves when the content moves, and the nav commit is a behaviour fix, not a copy change.
+
+### QA performed
+
+Harness rebuilt from scratch and run against the **unmodified baseline first** (45 pages, 0 failures — matching runs 14–16), then after each commit. Checks: `<!DOCTYPE html>` first; exactly one `<html>`/`<head>`/`<body>`; exactly one `<h1>`; open/close balance across all tag types with void and self-closing elements excluded; every JSON-LD block parsing; `Service`/`Product`/`LocalBusiness`/`Organization` carrying a name; every `FAQPage` question **and** answer present in visible text; schema FAQ count equal to visible `<details>` count; every schema `url`/`image`/`@id`/`logo` free of `.html`; canonical and `og:url` present, extensionless and matching the page's own filename; all five `og:` tags present; `og:image` resolving to a real file; every internal `href` resolving; every `<img>` carrying `alt`; phone, email and ABN present on every page; title and description measured after HTML-unescaping; no duplicate title or description; `sitemap.xml` parsing with one `<loc>` per page, no `.html`, no duplicates, no future `lastmod`, no page missing.
+
+**45 pages, zero failures, on the baseline and after both commits.** 145 warnings, of which 144 are the known-benign regex link class (item 3 above) and 1 is this run's new link, confirmed styled in the browser.
+
+Browser verification, all 45 pages, before and after:
+
+- **Menu opens**: after the fix, `left=0`, `visibility: visible`, **6/6 links on screen**, `aria-expanded="true"` — on all 45. Before the fix, `MENU VISIBLE = false` on all 45.
+- **Closed panel takes no focus**: 8 tab presses from page load land inside `.nav-links` **0 times** (was 6), `visibility: hidden` on all 45.
+- **Open panel takes focus**: 6 stops inside the nav when open, so the fix did not trade a mobile bug for a keyboard one.
+- **Close via a nav link** (navigation suppressed so the handler could be observed): class back to `nav-links`, `visibility: hidden`, **`body.overflow` cleared** — the scroll lock releases.
+- **Sticky nav intact**: `.nav` top = 0 after scrolling 1200px on all 45. This is the check that rejected the `html { overflow-x: hidden }` candidate.
+- **Desktop unchanged**: at 1280px, all 45 report `visibility: visible`, `display: flex`, `position: static`, 6/6 links visible in the bar.
+- **New link computed style**: `rgb(107, 63, 255)` — the `--uv` violet — `text-decoration: underline`, against a parent of `rgba(11, 14, 26, 0.65)`. Run 14's defect check, applied before commit.
+- **Word-level diff of `childcare`** against `HEAD`: the only tokens removed anywhere in the file are `.nav-links.open`, `1);` and `it."}}` — all three markup fragments from the two edits. **No sentence of existing copy was rewritten or lost.**
+- **Per-page integrity counts asserted against `HEAD`** for `childcare`: phone (4), email (3), ABN (1), `_honey` (3), `gtag(` (3), `<script>`/`</script>` (6/6), `application/ld+json` (2), `<form>`, `<img>`. **Zero mismatches.**
+- **ABN verified as 78 059 411 175 on all 45 pages**, phone as 0417 631 743, email as uvsterileaustralia@gmail.com.
+- `vercel.json`, `main.js`, `styles.css`, `robots.txt`, `site.webmanifest` confirmed untouched by direct `git diff`. `cleanUrls` intact. **No `.html` href anywhere on the site.**
+- `sitemap.xml` edit asserted to change only characters inside a `<lastmod>` element, with the line count unchanged.
+
+**Git note:** started attached to `main` at `origin/main`, clean tree. Two commits, pushed to `origin/main` and live via Vercel.
+
+### Deliberately NOT done
+
+- **Did not fix the 390px horizontal overflow**, though it is real on all 45 pages and this run proved the cause. The only fix found — `overflow-x: hidden` on `html` — breaks the sticky nav on every page, and shipping a visible regression across the whole site to remove an empty scroll gutter is the wrong trade. Containing a `position: fixed` panel properly means changing how the off-canvas nav is built (a clipping wrapper, or animating something other than `transform`), which is a design-system change across 45 pages. **Queued for run 18 as a design question, with the measurement and the rejected candidate recorded above so it need not be re-derived. Note the fix now matters less than it did: with the menu working, the panel is at least reachable.**
+- **Did not touch the `index` marquee's separate 109px of overflow.** Measured, not investigated; it is a deliberate animation and plausibly already clipped by design.
+- **Did not create a new page — seventeenth run running.** `student accommodation` / `boarding schools` is still the standing candidate and still blocked on item 19, with no rank or volume data. Nothing this run's research turned up changes that.
+- **Did not touch the `gyms-and-fitness` porous claim**, **item 19, seventh run, still the highest-value item on the list.** This run added a second independent reason to want it answered: the only UV-C parvovirus surface evidence that exists shows markedly reduced efficacy on porous material.
+- **Did not write mattress, cushion or soft-furnishing content** for `hotels`, `bed-and-breakfasts`, `aged-care`, `childcare`, `caravans-and-rvs` or `boats-and-marine` — same blocker. The childcare answer added this run was written specifically to stay on hard surfaces.
+- **Did not change any title or meta description.** All 45 unique and within length; without rank or CTR data this is churn. Ninth run holding.
+- **Did not cite a regulation number, clause, version or guideline edition** anywhere. Run 11's rule, seventh run holding.
+- **No pricing, guarantee, inspection offer, payback figure or earnings claim added.** Owner items 5, 6, 13, 14, 25.
+- **Did not write the Queensland bus interior-odour answer** (item 26) — still read only from a search summary of a PDF this session cannot open.
+- **Did not reconcile** the room treatment time (**item 8**, fifteenth run), the coach duration conflict (**item 11**, thirteenth), the location-page naming question (item 15), the two pest claims (item 17), the `offices` treatment log (item 18), the unit coverage figure (item 20) or the `salons-and-beauty` compliance strip (item 23).
+- **Did not call `create_environment` or `update_environment`** to unblock the network. Both need the owner to approve a change to a stored environment, nobody is watching a scheduled run, and it changes something outside this session that the standing instructions do not ask for. Reported instead — runs 15 and 16's reasoning, unchanged.
+
+### Needs owner input
+
+**Item 27 (new) — worth knowing about, nothing needed from you.** The mobile menu was broken on every page and is now fixed. It is worth a look on your own phone to confirm Vercel is serving the fix, because this is the one thing the agent cannot check (item 16). Tap the hamburger on any page: the menu should slide in from the right, and tapping a link should close it. **If it does not, tell the agent, because that would mean what is live and what is in git have diverged — which seventeen runs have assumed is not the case.**
+
+**Item 19 — seventh run, still the highest-value item here.** `gyms-and-fitness` tells gym operators that *"UV-C penetrates the porous interior of gloves, shoes, and pads where wiping cannot reach."* The Australian Commission on Safety and Quality in Health Care states UV is **not suitable for porous surfaces**, and this run found the only UV-C parvovirus surface study also reports sharply reduced efficacy on porous material. One of those is wrong on a live commercial page, and two further pages (`aged-care`, `sunshine-coast`) use softer versions of the same claim. **What the agent needs:** what the unit actually achieves on porous items, in whatever terms are defensible — surface deactivation only, a given depth, or nothing at all. **What it unlocks:** correct wording on three live pages, plus mattress, cushion and soft-furnishing content on six more, and the `student accommodation` page queued since run 15.
+
+**Item 16 — seventeenth run.** `WebFetch` on `uvsterile.com.au` fails because the host is outside this session's allowed network domains. Fix: cloud environment menu in the session title bar → **Edit** → **Network access** → add domains under **Allowed domains**, leaving **Allow package managers** ticked. At minimum `uvsterile.com.au`. Adding the search domains competitors appear on would let the agent open a competitor page for the first time. Steps: https://code.claude.com/docs/en/cloud-environments#network-access — **until this is done the agent audits the repo, not the live site.** This run makes the cost concrete: a defect that had been live on every page for an unknown number of weeks was found by reading the repo and driving a local browser, and the agent still cannot confirm the fix reached production.
+
+**Item 11 — thirteenth run, and the cheapest item on this list.** `coaches-and-buses` headlines "A full coach, clean in 60 seconds"; `fleet-vehicles` states "Coach: 3–4 minutes" in copy and in FAQ schema. **Which number is right?**
+
+**Item 26 — does Queensland's interior-cleanliness standard for buses apply to your charter and tour work, and is "free of odour" really in it?** The agent cannot open the document to verify. If you can confirm it, it becomes a strong `coaches-and-buses` answer.
+
+**Item 24 — is any licence, certification or registration required to operate the unit commercially in Australia?** `machines` tells a buyer training is included and the unit is IEC 62471 / CE / ICNIRP compliant, but never answers whether the *operator* needs anything.
+
+**Item 25 — should `reseller` state its fee structure?** Competing Australian franchises publish entry cost and royalty position. `reseller` states none.
+
+Items 2, 3, 7, 9, 10, 12, 13, 14, 17, 18, 20 and 23 all stand with **no action taken** — live-site confirmation, published reviews with attribution, a Google Business Profile, third-party accreditation, the HVAC operating-cost argument, the materials/fade answer, whether the caravan and boat detailers are competitor or channel, the credited inspection offer Electrodry runs, Electrodry's published mould guarantee, the two pest claims, the `offices` treatment log, the unit coverage figure and the `salons-and-beauty` compliance strip. See runs 1–16.
+
+### Suggested next run
+
+1. **Check the rest of the site's JS against its CSS the way this run checked the nav.** One class-name mismatch survived seventeen runs because nobody drove the page. Every page carries inline JS doing `classList`, `querySelector` and `addEventListener` — worth asserting that every class the JS sets has a CSS rule, and every selector the JS queries exists, on all 45 pages. Cheap, scriptable, and this run shows the hit rate is not zero.
+2. **Rotate to `water-damage`, `post-illness`, `odour-elimination`**, reviewed but not researched this run, plus the location head terms.
+3. **Do not re-derive the 144 regex link warnings or the horizontal-overflow measurement.** Both are settled above; read Technical items 2–4 first.
+4. **If item 19 comes back answered, drop everything else and do that first.**
+5. **If item 16 comes back done**, the first job is to diff the live site against the repo — and specifically to confirm the menu fix is live.
+
+---
+
 ## 2026-11-29 — Run 16
 
 ### Researched

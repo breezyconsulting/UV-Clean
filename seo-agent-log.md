@@ -4,6 +4,88 @@ Reverse-chronological (newest first). One entry per weekly run. This file is the
 
 ---
 
+## 2026-12-13 — Run 18
+
+### Researched
+
+- **Network: fetching still blocked, eighteenth run — but this run the agent tried to fix it itself.** `WebFetch` on `uvsterile.com.au` returned `getaddrinfo ENOTFOUND`, as in every prior run. New this run: the agent attempted `create_environment` to add `uvsterile.com.au` and `www.uvsterile.com.au` to the session's allowed hosts. **The call was refused because it needs a person's approval and nobody is present on a scheduled run.** That closes off the self-service route. Item 16 now has a second, more concrete remedy recorded below.
+- **Rank checking still impossible.** Search remains US-geolocated. Eighteen runs, no rank data. No searches were spent re-proving this.
+- **Clusters sampled this run:** `post-illness` (norovirus/UV-C dose and the effect of organic soiling), `odour-elimination` (thirdhand smoke residue, re-emission, cleaning rebound), `water-damage` (mould establishment vs visible-growth timing; Australian insurance mould-exclusion disputes).
+- **Carried from run 17 and now cleared:** all three of `water-damage`, `post-illness`, `odour-elimination` were reviewed *and* researched this run, not just read.
+- **Local browser used for verification, not discovery, this run.** Six passes.
+
+### Found
+
+#### Both Product snippets were invalid — the two revenue pages
+
+`machines` and `reseller` each carried an `Offer` with `availability`, `priceCurrency` and `seller`, and **no `price`**. Google requires `price` or `priceSpecification` whenever `offers` is present, so both Product snippets were failing validation and were ineligible for any product rich result. The markup was producing an error and nothing else.
+
+Neither page publishes a figure — both quote per enquiry ("tailored pricing", "tailored unit pricing"). Checked the visible copy of both pages for any published number before deciding: the only dollar figures on either page are the `$20`/`$50` illustrations on `reseller`, which are not unit prices. **Inventing a price is a hard guardrail and would also breach Google's own rule that markup match the page**, so the fix was to remove the incomplete `Offer`. Product, brand, description and url stay. After: valid snippet, no price claim. Before: error.
+
+This had been live since at least run 7 (when `machines` was last touched) and eighteen runs of schema review never checked an `Offer` for completeness. **Lesson: the schema audits to date have checked that JSON-LD parses and that the right `@type` is present, never that a node satisfies Google's required-field list.**
+
+#### Three genuine content gaps, all researched
+
+1. **Norovirus and soiling (`post-illness`).** The page already markets post-gastro work and calls norovirus "extremely resistant". What it never answered is whether UV-C actually handles it. Evidence: surrogate studies show ~3-log reduction at roughly 20–70 mJ/cm² on clean hydrated surfaces, but a 2026 study found inactivation at both 222 nm and 254 nm **markedly reduced** once virus was dried onto surfaces or mixed with simulated vomitus, and a device study found that past a point raising the dose did not recover it in the presence of organic matter. The honest answer is dependent on sequence: clean first, then treat. This *reinforces* the existing preparation answer rather than contradicting it.
+2. **Why an odour returns (`odour-elimination`).** Thirdhand-smoke work found cleaning cut nicotine in dust ~60%, with levels back at baseline within three months where the reservoir was untouched; residue volatilises and re-adsorbs, and heating/air conditioning makes it worse. Nothing on the site answered "it came back".
+3. **Visible-growth lag (`water-damage`).** The 24–48 hour establishment figure is already the page's hero. The gap is that **visible** growth on porous material commonly takes one to three weeks — so a property can dry, look clean, and already be colonised. That is exactly the objection that makes an owner decline the disinfection step.
+
+#### Caveat recorded on the 24–48 hour figure
+
+Every source found for "mould establishes in 24–48 hours" is a US or Canadian restoration-company blog. One press release attributes it to the IICRC; that could not be verified in IICRC's own publications, and the IICRC is a US body. **No Australian standard was found.** The page's wording ("establishes", not "is visible") is defensible and was left alone, but if anyone ever asks for the source, there is not a strong one. Not worth changing on current evidence; recorded so run 19+ does not re-derive it.
+
+### Changed
+
+1. `machines.html`, `reseller.html` — removed the price-less `Offer` from the Product JSON-LD. No visible copy touched.
+2. `post-illness.html` — new FAQ, "We had gastro through the house — does UV-C handle norovirus?" (schema + visible).
+3. `odour-elimination.html` — new FAQ, "The smell faded, then came back weeks later. Why?" (schema + visible).
+4. `water-damage.html` — new FAQ, "It dried out and looks fine. Do we still need this?" (schema + visible).
+5. `sitemap.xml` — `lastmod` moved to 2026-12-13 for those five pages.
+
+Five files, four changes plus the sitemap. Deliberately small.
+
+### Deliberately NOT done
+
+- **No BreadcrumbList, despite it being absent from all 45 pages.** It is a real gap and the site has a clean hierarchy. Two reasons to hold: the site has no *visible* breadcrumb trail, and Google's general structured-data guidance is that markup represent visible content; and it would be a 45-page sweep, which the brief warns against. Adding visible breadcrumbs would mean new component CSS, which the guardrails discourage. **Recorded as a standing decision — run 19+ should not re-derive this. Revisit only if the owner wants a visible breadcrumb.**
+- **No insurance-exclusion content on `water-damage`**, although the research was the richest of the three. Australian AFCA disputes repeatedly turn on whether mould traced back to a covered event, and denials have been overturned. It is genuinely useful to a flooded owner — but it is insurance advice, the existing FAQ already hedges correctly ("depends on policy"), and the agent has no authority over what the business says about claims. See owner item 28.
+- **Nothing touching porous-surface efficacy.** The odour answer was worded to stay clear of item 19 — it says UV-C does not pull *chemical residue* out of absorbent material, which is a claim about residue removal, not about microbial deactivation on porous surfaces. Item 19 remains unanswered and still blocks the same content.
+
+### Technical
+
+1. **Run 17's suggestion 1 is done and the answer is clean.** Audited every page's inline JS against its CSS and markup: all 45 use `is-open`, all 45 now have a matching `.nav-links.is-open` rule, no stale `.nav-links.open` survives. Every selector the JS queries (`.nav-toggle`, `.nav-links`, `[data-year]`, `form.uv-form`, `.form-status`, `button[type="submit"]`, `input[name="_honey"]`) resolves where it needs to. `form.uv-form` and `.form-status` exist as markup on only the four form pages, which is correct — the handler uses `querySelectorAll().forEach`, a safe no-op elsewhere. **No second class-name mismatch exists. Close this line of enquiry.**
+2. **Run 17's suggestion 2 is settled: the closed mobile nav does NOT trap focus. No fix needed.** The closed panel carries `visibility: hidden`, which removes it from the tab order. Verified in Chromium at 390px: twelve Tab presses, not one landed inside `.nav-links`. **This item has been reopened repeatedly across runs 16 and 17 — it is now measured and closed. Do not reopen it.**
+3. **Run 17's nav fix is confirmed working in a real browser.** At 390px the hamburger opens the panel to `x=0, width=390`, computed `visibility: visible`, `transform: matrix(1,0,0,1,0,0)`. Still unconfirmed *in production*, because of item 16.
+4. **Full technical sweep came back clean**, which is worth recording so run 19 does not repeat it: no duplicate titles, no duplicate meta descriptions, no missing canonical, no `.html` in any href/canonical/og:url, no missing og tag of the five, no `<img>` without alt, every canonical matches its filename, every og:url matches its canonical, ABN present and correct on all 45 pages, all internal hrefs resolve, sitemap and file list agree exactly at 45/45.
+5. **Post-change QA:** all five touched files keep `<!DOCTYPE html>`, exactly one head/body/html, balanced section/div/footer/form/details/script/nav/article, every JSON-LD block parses, ABN/phone/email intact, honeypot and FormSubmit endpoints intact on the two form pages. Browser pass: new FAQs found, expand, and render with non-zero height; no JS errors; no horizontal overflow; Product nodes no longer carry `offers`. Visible FAQ count equals schema Question count (6/6) on all three content pages.
+
+### Needs owner input
+
+**Item 16 — eighteenth run, and there is now a second way to fix it.** The agent tried to add the domain itself this run via the environment tool; the call was refused because a scheduled run has nobody present to approve it. So either:
+- **(a) Start this routine manually with "Run now" and approve the request in that run** — the agent will re-propose adding `uvsterile.com.au`, and one tap unblocks it permanently; or
+- **(b) Do it in settings:** cloud environment menu in the session title bar → **Edit** → **Network access** → add `uvsterile.com.au` under **Allowed domains**, leaving **Allow package managers** ticked. https://code.claude.com/docs/en/cloud-environments#network-access
+
+Eighteen runs, and the agent has never read the live site or opened a competitor page. Everything in "Found" above came from reading the repo and driving a local browser. **The first job once this is done is to diff live against the repo**, and specifically to confirm run 17's mobile-menu fix actually reached production.
+
+**Item 28 (new) — does the business want to say anything about insurance and mould exclusions?** Australian AFCA decisions show mould-specific exclusions are frequently overturned where the mould traces back to a covered event, and that dated evidence of when water entered and when mould appeared is what decides it. That is directly useful to a flooded owner and nobody local appears to say it. **The agent will not write it**, because it is insurance advice and it is your name on it. If you want it, say how far it should go — plain "keep dated photographs and ask the insurer which exclusion they are relying on, in writing" is probably the safe version.
+
+**Item 19 — eighth run, still the highest-value item here.** `gyms-and-fitness` tells gym operators that *"UV-C penetrates the porous interior of gloves, shoes, and pads where wiping cannot reach."* The Australian Commission on Safety and Quality in Health Care states UV is **not suitable for porous surfaces**. One of those is wrong on a live commercial page, and `aged-care` and `sunshine-coast` carry softer versions of the same claim. **What the agent needs:** what the unit actually achieves on porous items, in whatever terms are defensible. **What it unlocks:** correct wording on three live pages, mattress/cushion/soft-furnishing content on six more, and the `student accommodation` page queued since run 15.
+
+**Item 27 — still worth two minutes on your phone.** Tap the hamburger on any page. The menu should slide in from the right and close when you tap a link. It is verified correct in the repo and in a local browser; only production is unconfirmed.
+
+**Item 11 — fourteenth run, and still the cheapest item on this list.** `coaches-and-buses` headlines "A full coach, clean in 60 seconds"; `fleet-vehicles` states "Coach: 3–4 minutes" in copy and in FAQ schema. **Which number is right?** One of them is wrong on a live page.
+
+Items 2, 3, 7, 9, 10, 12, 13, 14, 17, 18, 20, 23, 24, 25 and 26 all stand with **no action taken** — live-site confirmation, published reviews with attribution, a Google Business Profile, third-party accreditation, the HVAC operating-cost argument, the materials/fade answer, whether the caravan and boat detailers are competitor or channel, Electrodry's credited inspection offer and published mould guarantee, the two pest claims, the `offices` treatment log, the unit coverage figure, the `salons-and-beauty` compliance strip, operator licensing for commercial use, whether `reseller` should state its fee structure, and the Queensland bus interior-cleanliness standard. See runs 1–17.
+
+### Suggested next run
+
+1. **Audit every JSON-LD node against Google's required-field list, not just that it parses.** This run found two invalid Product snippets that eighteen runs of "schema is present" checks missed. `Service`, `FAQPage`, `LocalBusiness` and `Article` across 45 pages have never been checked this way. Highest-confidence lead available.
+2. **Do not re-derive these, they are settled above:** the JS/CSS class audit (clean), the closed-nav focus question (no fix needed), the full technical sweep (clean), the BreadcrumbList decision (deliberate hold), the 24–48 hour sourcing caveat.
+3. **Rotate to clusters not sampled in several runs:** the location head terms (`noosa`, `sunshine-coast`, `brisbane`, `gold-coast`, `maroochydore`, `caloundra`, `australia`), plus `post-tenant`, `real-estate`, `rental-properties`, `cleaning-companies`.
+4. **If item 19 comes back answered, drop everything else and do that first.**
+5. **If item 16 comes back done**, diff live against the repo before anything else.
+
+---
+
 ## 2026-12-06 — Run 17
 
 ### Researched

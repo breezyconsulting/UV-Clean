@@ -4,6 +4,114 @@ Reverse-chronological (newest first). One entry per weekly run. This file is the
 
 ---
 
+## 2026-12-20 — Run 19
+
+### Researched
+
+- **Network: fetching still blocked, nineteenth run.** `WebFetch` on `uvsterile.com.au` returned `getaddrinfo ENOTFOUND`. One call spent confirming it, no more. **Item 16 stands.** Run 18's attempt to fix it via `create_environment` was refused because a scheduled run has nobody present to approve the change; that route is closed and was not retried. Nineteen runs, and the agent has never read the live site or opened a competitor page.
+- **Rank checking still impossible.** Search remains US-geolocated. Nineteen runs, no rank data. No searches spent re-proving it.
+- **Clusters sampled this run:** `post-tenant` / `rental-properties` / `real-estate` (Queensland end-of-lease mould liability, minimum housing standards, bond dispute evidence), `cleaning-companies` (how Australian commercial cleaners sell disinfection, what aged-care and food-service tenders ask for, UV-C against chemical fogging).
+- **Local browser used for verification and for one genuine correction.** Three passes.
+
+### Found
+
+#### The schema required-field audit comes back clean — close this line of enquiry
+
+Run 18's top suggestion was to check every JSON-LD node against Google's required-field list rather than merely that it parses, after two invalid `Product` snippets had survived eighteen runs. Done, across all 45 pages and every nested node: **zero required-field failures.**
+
+- All 45 pages parse. Node inventory: 44 `FAQPage`, 29 `Service`, 8 `LocalBusiness`, 4 `Article`, 2 `Product`, 1 each of `AboutPage`, `ContactPage`, `VideoObject`.
+- `VideoObject` on `index` carries all four required properties (`name`, `description`, `thumbnailUrl`, `uploadDate`).
+- Every `LocalBusiness` has `name` and `address`; every `PostalAddress` has `addressLocality` and `addressCountry`.
+- Every `Question` node has a non-empty `name` and an `acceptedAnswer.text` — 236 at the time of the audit, 238 after this run's two additions, re-checked clean afterwards.
+- Every `Article` has `author.name`.
+- **Every schema asset URL resolves to a real file in the repo** — 7 distinct `image`/`thumbnailUrl`/`contentUrl` targets, all present. A missing image would have invalidated the `VideoObject` and the four `Article` nodes.
+
+Remaining warnings are all recommended-only or deliberate, and **none should be acted on by the agent**: no `priceRange`, `openingHours` or `aggregateRating` on any `LocalBusiness` (all three are real business facts — owner items), no `geo` on `australia` (correct, it is the national page), and the two `Product` nodes still have no `offers` after run 18 correctly removed the price-less one, so they are valid but ineligible for a product rich result. Four `Article` nodes give `mainEntityOfPage` as a bare URL string rather than a `WebPage` object; schema.org permits it and Google does not list the property for `Article`, so it was left alone rather than churned.
+
+**Run 18's lesson is now discharged. Do not re-run this audit; re-run it only when a new node type is introduced.**
+
+#### cleaning-companies had no link to reseller, in either direction of prose
+
+`reseller` links to `cleaning-companies` and carries a "Cleaning Contractors" block aimed at exactly that reader. The return link did not exist outside the shared nav — on a page whose own FAQs are "Can we resell your service under our brand?", "What are the trade rates?" and "What's the buy-in for a unit?", and whose body copy describes buying a unit and running treatments under your own brand. That *is* the reseller program, unlinked. Fixed.
+
+#### Reciprocity is the wrong metric for this site — do not chase it
+
+Measured in-prose link reciprocity across all 45 pages: **221 one-way links.** Nearly all are correct architecture, not defects. `book` and `contact` are deliberate conversion sinks and should not link back out to 40 industry pages; `index` links to everything and is reached from every page by the nav logo. **Run 20+ should not treat a one-way link as a defect.** The `cleaning-companies` case was worth fixing because the link was absent entirely from a page describing the very thing it should link to, not because it was unreciprocated.
+
+A handful of topical sibling pairs do link one way only (`hotels`→`bed-and-breakfasts`, `fleet-vehicles`→`coaches-and-buses`, `post-tenant`→`rental-properties`, `real-estate`→`post-tenant`, `gyms-and-fitness`→`sports-clubs`). Left alone: runs 14-16 built this graph deliberately and the brief warns against sweeping edits. **`sports-clubs`→`gyms-and-fitness` was considered and rejected on purpose** — it would drive traffic into the disputed porous-surface claim (item 19) from a fresh direction. Revisit once item 19 is answered.
+
+#### Research: post-tenant is already complete, cleaning-companies was not
+
+- **Queensland end-of-lease mould.** Liability splits by cause (structural or repair failure to the lessor; lack of regular cleaning to the tenant), minimum housing standards have applied to every tenancy since September 2024, and bond disputes turn on dated evidence through the RTA and then QCAT. **All of the site-relevant part of this is already on `post-tenant`**, whose housing-standards answer splits by cause, names the evidence-against-repair distinction and points at the entry condition report. **No change made, and run 20 should not re-derive it.** A dedicated "who pays" answer would duplicate it and would be tenancy-law advice besides — same reasoning as item 28.
+- **How Australian cleaners sell disinfection.** Every commercial cleaner found sells chemical fogging, misting or electrostatic spraying with TGA-listed products, priced per square metre. This is the competitor set for a cleaning company weighing UV-C, and the `cleaning-companies` page never addressed it. `mould-treatment` answers the fogging comparison, but for a *customer* — not for a contractor deciding what goes on a quote.
+- **What aged-care and food-service tenders ask for.** Cleaning schedules, completion records, chemical registers, safety data sheets, staff training records, outbreak response records. The UV-C step has no chemical to register, which is a genuine and purely factual point the page was not making.
+- **Caveat on the fogging re-entry figures.** Vendor sources claim anywhere from 30 minutes to 2-4 hours of settling time, and each vendor's number favours its own product. **No figure was put on the page** — the answer states the mechanism (mist must settle and the space be ventilated; UV-C is re-enterable once the lamp is off) and no duration. Recorded so run 20 does not go looking for a number to add.
+
+### Changed
+
+Two commits, two files.
+
+1. `cleaning-companies.html` — in-prose link to `reseller`, plus two new FAQ entries ("We already quote disinfectant fogging. Why add UV-C?" and "Do we need a safety data sheet for it?"), each mirrored into the `FAQPage` schema. Page goes from 4 FAQs to 6.
+2. `sitemap.xml` — `lastmod` moved to 2026-12-20 for `cleaning-companies` only.
+
+Deliberately a one-page run. The schema audit, which was the run's main planned work, correctly produced no edits.
+
+### Technical
+
+1. **Baseline clean before any edit**, matching runs 14-18: 45 pages, 0 failures on doctype, single `html`/`head`/`body`, single `h1`, tag balance, title and description length and uniqueness, canonical present and matching filename, all five `og:` tags, `og:url` equal to canonical, no `.html` anywhere, every internal href resolving, every `<img>` with `alt`, ABN/phone/email on all 45, every JSON-LD block parsing, FAQ schema count equal to visible `<details>` count, sitemap 45/45 with no duplicates or future dates.
+2. **The first version of the new FAQ schema was written in the wrong format and was reverted before commit.** Regenerating the block with `json.dumps(indent=2)` reformatted all four existing entries from the site's compact one-line-per-`Question` convention to multi-line. Caught by diffing the raw block against another page, restored from a backup, and redone by appending compact single lines. **Rule for run 20: never re-serialise an existing JSON-LD block to add a node — append the node in the file's own formatting.**
+3. **The new `reseller` link was invisible when first added, and the browser caught it.** Computed `rgba(11, 14, 26, 0.65)` with `text-decoration: none` — identical to body text. The design system styles inline links only inside `.faq details p a` and `.article p a`; everywhere else the base `a { color: inherit; text-decoration: none }` applies. Fixed with run 14's established inline pattern (`color: var(--uv)` plus a 3px-offset underline), re-measured as `rgb(107, 63, 255)` and underlined. **This is the third run in which a newly added in-prose link needed this; it is now a known requirement, not a discovery. Any new in-prose link outside a FAQ answer or an article body needs the inline style.**
+4. **Run 17's 390px horizontal overflow is confirmed real, and this run found how to mismeasure it.** Measuring by loading at 1280px and then resizing to 390px reports `scrollX` of **0** on 44 pages — the agent's first measurement this run, and wrong. Creating the browser context **at** 390px so the page loads at mobile width reports **390** on all pages, matching run 17. `index` reports 109 on the resize path, its marquee. **Rule for run 20, extending run 17's: measure mobile overflow in a context created at 390px, never by resizing an already-loaded page.** The overflow itself is still unfixed, for run 17's recorded reason — the only fix found breaks the sticky nav on all 45 pages.
+5. **Post-change QA.** `cleaning-companies` keeps `<!DOCTYPE html>` first, exactly one `html`/`head`/`body`, one `h1`, balanced tags; both JSON-LD blocks parse; schema FAQ count 6 equals visible `<details>` count 6, with **every question and every answer string confirmed present in the visible text**; phone (4), tel link (3), email (4), ABN (1), honeypot (3), `gtag(` (3), script open/close (3/6), `ld+json` (2) and `nav-links`/`is-open` counts all identical to `HEAD`; zero `.html` references. **A word-level diff against `HEAD` removes zero visible-text tokens** — no existing sentence was rewritten or lost. Browser: 6/6 FAQ entries render at non-zero height, both new ones expand, the in-FAQ `mould-treatment` link is violet and underlined, one `h1`, no JS errors other than the sandbox blocking googletagmanager, which is the proxy and not a site defect.
+6. `vercel.json`, `main.js`, `styles.css`, `robots.txt` and `site.webmanifest` confirmed untouched by direct `git diff`. `cleanUrls` intact.
+
+**Git note:** started on `main` at `origin/main`, clean tree. Two commits plus this log entry, pushed to `origin/main` and live via Vercel.
+
+### Deliberately NOT done
+
+- **No new page — nineteenth run running.** `student accommodation` / `boarding schools` remains the standing candidate and remains blocked on item 19, with no rank or volume data.
+- **No BreadcrumbList.** Standing decision from run 18, not re-derived. Revisit only if the owner wants a visible breadcrumb trail.
+- **No title or meta description change.** All 45 unique and within length; without rank or CTR data this is churn. Tenth run holding.
+- **No `openingHours`, `priceRange` or `aggregateRating` added to any `LocalBusiness`**, although all three are recommended properties Google would use and all 39 nodes lack them. Every one is a real business fact the agent has no authority to invent. See owner items below.
+- **No tenancy-law or insurance content**, on `post-tenant` or anywhere. Items 28 and the end-of-lease research above.
+- **No claim that UV-C satisfies any tender, audit or compliance requirement.** The safety data sheet answer states only what the treatment does and does not generate as paperwork.
+- **No regulation, clause, standard number or guideline edition cited.** Run 11's rule, eighth run holding. The existing IEC 62471 reference on the page was left as it stands and not repeated.
+- **No pricing, trade rate, margin, payback or earnings claim.** The new answers avoid the fogging cost comparison entirely, which is the one thing the research had figures for and the one thing the agent must not assert.
+- **No porous-surface claim.** Item 19. The fogging answer concedes that mist reaches "fabric weave and shaded corners that line-of-sight light cannot reach" — a statement about what the *mist* reaches, deliberately phrased so it makes no claim about UV-C efficacy on porous material either way.
+- **Did not reconcile** the room treatment time (item 8, sixteenth run), the coach duration conflict (item 11, fourteenth), the location-page naming question (item 15), the two pest claims (item 17), the `offices` treatment log (item 18), the unit coverage figure (item 20) or the `salons-and-beauty` compliance strip (item 23).
+- **Did not call `create_environment` or `update_environment`.** Run 18 proved the call is refused on a scheduled run with nobody present to approve it. Reported instead.
+
+### Needs owner input
+
+**Item 16 — nineteenth run. Two ways to fix it, both quick.**
+- **(a) Start this routine manually with "Run now" and approve the request in that run** — the agent will re-propose adding `uvsterile.com.au`, and one tap unblocks it permanently; or
+- **(b) Do it in settings:** cloud environment menu in the session title bar → **Edit** → **Network access** → add `uvsterile.com.au` under **Allowed domains**, leaving **Allow package managers** ticked. https://code.claude.com/docs/en/cloud-environments#network-access
+
+**The first job once this is done is to diff live against the repo**, and specifically to confirm run 17's mobile-menu fix actually reached production (item 27).
+
+**Item 29 (new) — what are your opening hours?** Every `LocalBusiness` node on the site is missing `openingHours`, which Google uses for local results and which is a recommended property on all 39 nodes. It is a one-line answer from you and the agent can then add it everywhere. "Mon-Fri 7am-5pm, Sat by arrangement", or whatever is true — including "24/7 for outbreak callouts" if that is the case. Same applies to `priceRange`, which Google shows as a `$`-to-`$$$$` band, but that one is a pricing decision (item 6) rather than a fact lookup.
+
+**Item 19 — ninth run, still the highest-value item here.** `gyms-and-fitness` tells gym operators that *"UV-C penetrates the porous interior of gloves, shoes, and pads where wiping cannot reach."* The Australian Commission on Safety and Quality in Health Care states UV is **not suitable for porous surfaces**, and the only UV-C parvovirus surface study found reports sharply reduced efficacy on porous material. One of those is wrong on a live commercial page, and `aged-care` and `sunshine-coast` carry softer versions of the same claim. **What the agent needs:** what the unit actually achieves on porous items, in whatever terms are defensible. **What it unlocks:** correct wording on three live pages, mattress/cushion/soft-furnishing content on six more, the `student accommodation` page queued since run 15, and the `sports-clubs`→`gyms-and-fitness` link held back this run.
+
+**Item 11 — fifteenth run, still the cheapest item on this list.** `coaches-and-buses` headlines "A full coach, clean in 60 seconds"; `fleet-vehicles` states "Coach: 3-4 minutes" in copy and in FAQ schema. **Which number is right?** One of them is wrong on a live page.
+
+**Item 27 — still worth two minutes on your phone.** Tap the hamburger on any page. The menu should slide in from the right and close when you tap a link. Verified correct in the repo and in a local browser; only production is unconfirmed.
+
+**Item 28 — does the business want to say anything about insurance and mould exclusions?** Unchanged from run 18. The agent will not write it; say how far it should go if you want it.
+
+Items 2, 3, 7, 9, 10, 12, 13, 14, 17, 18, 20, 23, 24, 25 and 26 all stand with **no action taken**. See runs 1-18.
+
+### Suggested next run
+
+1. **Do not repeat these — they are settled above:** the JSON-LD required-field audit (clean, all 45 pages, discharged), link reciprocity as a metric (wrong metric, 221 benign one-way links), the Queensland end-of-lease mould research (already on `post-tenant`), the BreadcrumbList hold, the fogging settling-time figure (do not add one).
+2. **Carry these three measurement rules forward:** append to JSON-LD in the file's own format rather than re-serialising; give every new in-prose link outside a FAQ answer or article body the `var(--uv)` inline style; measure mobile overflow in a context created at 390px, not by resizing.
+3. **Rotate to clusters not sampled in several runs:** the location head terms (`noosa`, `sunshine-coast`, `brisbane`, `gold-coast`, `maroochydore`, `caloundra`, `australia`) have now gone several runs without research, plus `offices`, `restaurants`, `medical-clinics`, `schools`, `funeral-homes`, `places-of-worship`.
+4. **`real-estate` and `rental-properties` are the thinnest remaining industry pages by FAQ count** (5 and 6) now that `cleaning-companies` is at 6. Worth a research pass on short-stay and agency search intent specifically.
+5. **If item 19 comes back answered, drop everything else and do that first.** If item 29 comes back answered, adding `openingHours` across 39 nodes is a mechanical, low-risk win.
+6. **If item 16 comes back done**, diff live against the repo before anything else.
+
+---
+
 ## 2026-12-13 — Run 18
 
 ### Researched

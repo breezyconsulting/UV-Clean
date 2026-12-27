@@ -4,6 +4,124 @@ Reverse-chronological (newest first). One entry per weekly run. This file is the
 
 ---
 
+## 2026-12-27 — Run 20
+
+### Researched
+
+- **Network: fetching still blocked, twentieth run.** `WebFetch` on `uvsterile.com.au` returned `getaddrinfo ENOTFOUND`. One call spent confirming it, no more. **Item 16 stands.** The `create_environment` route is closed (run 18 proved it is refused on a scheduled run with nobody present to approve) and was not retried. Twenty runs, and the agent has never read the live site or opened a competitor page.
+- **Rank checking still impossible.** Search remains US-geolocated. Twenty runs, no rank data. No searches spent re-proving it.
+- **Clusters sampled this run:** the **location head terms** (`noosa` / `sunshine-coast` / `maroochydore` / `caloundra` / `brisbane` / `gold-coast` / `australia`), which run 19 flagged as unsampled for several runs — Queensland wet-season humidity, shut-up and unoccupied buildings, and the surface-humidity threshold for mould germination.
+- **Local browser used for verification and for one correction that closes a four-run-old item.** Three passes.
+
+### Found
+
+#### Four of the seven location pages had no route into the mould cluster at all
+
+The mould cluster (`mould-treatment` plus three seasonal guides plus `water-damage`) is the site's deepest content asset. `noosa`, `sunshine-coast` and `brisbane` each answer a mould question in prose and link into it. On `gold-coast`, `caloundra`, `maroochydore` and `australia`, the string "mould" appeared **only in the footer link list** — zero body copy, zero FAQ, no in-prose link.
+
+Those same pages were the stalest on the site by `lastmod`: `gold-coast` 2026-08-30, `australia` 2026-09-13, `caloundra` 2026-09-20. So the weakest-maintained location pages were also the ones cut off from the strongest topic, in the middle of the wet season. Fixed on three of the four; `australia` deliberately left alone (below).
+
+#### The location pages are the thinnest cluster on the site
+
+All seven carried exactly **4 FAQs** — the lowest count of any page group (industry pages run 5-8, `childcare` and `machines` 8). They are also the pages targeting the highest-intent `[service] + [location]` queries. Three of them now sit at 5. **Run 21 should treat the remaining 4-FAQ location pages as the standing thin-content candidates**, not the industry pages, which runs 16-19 already worked through.
+
+#### Research: the shut-up building, and one figure NOT to put on the page
+
+- **Why a closed subtropical building goes mouldy.** With the air conditioning off there is no dehumidification, so a sealed building tracks ambient humidity, which on the south-east Queensland coast stays high for weeks at a stretch from roughly October to April. The nutrient source is the dust and skin cells already on the surfaces. This is the mechanism behind the holiday-let, short-stay and Christmas-shutdown cases all three edited pages sell into, and none of them stated it.
+- **Surface-humidity threshold: contested, and no new number was added.** Sources split between a conservative ~70% surface RH (Building Science Corporation's consensus figure) and ~80% (IEA/ASHRAE-style design criteria, and a water activity of ~0.8), with species-level variation on top — *Stachybotrys* needs far wetter material than *Cladosporium*. There is no agreement on which criterion is right, and most of the rest of the search results were vendor blogs with inconsistent figures. **The site already has its own hedged convention — "commonly cited guidance is to keep indoor relative humidity under about 60%" — used consistently across five mould pages.** The new `gold-coast` answer reuses that exact phrasing. **Run 21 should not go looking for a surface-RH threshold to add; it would conflict with the 60% line already live on five pages, and run 11's no-standards-cited rule applies.**
+- **Local humidity percentages found but not used.** Sunshine Coast mould-removal competitors publish regional humidity averages of 60-70%, 65-75% and "over 75%" — three different numbers from three vendors, none sourced to the Bureau of Meteorology. **No regional humidity figure was put on any page.** Recorded so run 21 does not re-derive it.
+- **Bleach vs vinegar is already covered and was not touched.** `mould-treatment` is the only page that mentions either, and it handles the comparison correctly. The research turned up NSW Government guidance preferring diluted white vinegar and warning against bleach, which agrees with what is already live. No change, no duplication.
+
+#### Competitor observation
+
+The Sunshine Coast mould market advertises **free inspections and free quotes** as the standard opening offer, and competitors lead with regional humidity statistics as the hook. This is the same pattern run 18 recorded for Electrodry's credited inspection. The site offers neither a published inspection offer nor a quote-stage commitment. Owner item, not an agent change.
+
+### Changed
+
+Three commits, four files.
+
+1. `gold-coast.html` — new FAQ, "A short-stay unit sat closed for a fortnight and came back musty. What happened?", linking to `mould-treatment`.
+2. `caloundra.html` — new FAQ, "We've been away and the holiday house has been shut up for weeks. Where do we start?", linking to `summer-mould-sunshine-coast`, which the page previously had no in-prose path to.
+3. `maroochydore.html` — new FAQ, "Our office was closed over the Christmas shutdown. Is it worth treating before staff come back?", linking to `mould-treatment`.
+4. `sitemap.xml` — `lastmod` moved to 2026-12-27 for those three pages only.
+
+Each answer is mirrored into the page's `FAQPage` schema. All three pages go from 4 FAQs to 5. No existing sentence was rewritten.
+
+**The three answers are deliberately different from each other and from `noosa`'s.** `noosa` already answers the general "does UV-C help with the humid months" question; repeating it three times would have been duplicate content on four location pages. Instead each takes the scenario its own page sells into — short-stay turnover (`gold-coast`), holiday accommodation and family homes (`caloundra`), offices and co-working (`maroochydore`).
+
+**The Maroochydore question was reworded before commit** from "has been closed since before Christmas" to "was closed over the Christmas shutdown". The first version reads as current-events copy on a static site with no CMS and would have aged badly by February; the second reads as a recurring annual scenario.
+
+### Technical
+
+1. **Baseline clean before any edit**, matching runs 14-19: 45 pages, 0 failures on doctype, single `html`/`head`/`body`, single `h1`, tag balance, title and description length and uniqueness, canonical present and matching filename, all five `og:` tags, `og:url` equal to canonical, no `.html` anywhere, every internal href resolving, every `<img>` with `alt`, ABN/phone/email on all 45, every JSON-LD block parsing, FAQ schema count equal to visible `<details>` count, sitemap 45/45. Also confirmed clean this run: `lang="en-AU"` on all 45, no stray `meta robots`, `robots.txt` and its sitemap reference correct, every file in `images/` and `video/` referenced and present.
+
+2. **Run 17's "390px horizontal overflow on all 45 pages" is a FALSE POSITIVE. Close this item — it has been carried for four runs.** Measured three ways in a context created at 390px (run 19's rule): `document.documentElement.scrollWidth - clientWidth` is **390** on every page, which is exactly the number runs 17 and 19 recorded — but `window.scrollX` is **0** before and after ten horizontal wheel events in a real `isMobile`/`hasTouch` context, on `index`, `gold-coast` and `noosa`. **The page cannot be panned horizontally.** The cause: all 45 pages declare `overflow-x: hidden` on `body`, and the widest element is `NAV.nav-links` — the closed off-canvas mobile menu, parked at x=390..780 and clipped. `index` additionally has its marquee `span` out at 4555, also clipped. So `scrollWidth` is inflated by design and the user-visible symptom does not exist. **Run 21 must not try to fix this**, and specifically must not revisit run 17's only candidate fix, which breaks the sticky nav on all 45 pages. The correct measurement is `window.scrollX` after an attempted horizontal scroll, **not** `scrollWidth - clientWidth`, which any off-canvas drawer will inflate.
+
+3. **Run 19's JSON-LD rule was followed and worked.** The new `Question` nodes were appended as compact single lines in each file's own format, via `json.dumps(separators=(',',':'))` for the node alone, never re-serialising the surrounding array. Diff confirms the only change to each JSON-LD block is one added line plus a comma on the previous line. No existing entry reformatted.
+
+4. **Run 19's inline-link rule did not apply and was checked rather than assumed.** All three new links sit inside FAQ answers, and all three pages carry the `.faq details p a` rule (`color: var(--uv)`, underline, 3px offset). Browser-measured as `rgb(107, 63, 255)` and `underline` on all three. No inline style needed. **The rule is specifically for in-prose links outside a FAQ answer or article body; a FAQ-answer link is already covered.**
+
+5. **A scripting bug was caught by an assertion before any file was written.** The first version of the insertion script used the *new* question as the regex anchor for finding the existing `<details>` to insert after, instead of the named preceding question. It failed closed on `gold-coast` and wrote nothing. **Assertions around every anchor match are worth keeping — this would otherwise have silently inserted nothing or in the wrong place.**
+
+6. **Post-change QA, all three files, zero problems.** Doctype first; exactly one `html`/`head`/`body`; one `h1`; balanced `section`/`div`/`footer`/`form`/`details`/`nav`/`article`/`script`/`p`. Every JSON-LD block parses. Schema `Question` count 5 equals visible `<details>` count 5 on each, and **every question and every answer string matches the visible text character-for-character** after tag-stripping and entity-unescaping — not merely present, but equal and in the same order. Counts for phone, `tel:` link, email, ABN, honeypot, FormSubmit endpoint, `gtag(`, `<script>` open/close, `nav-links`, `is-open` and `.html` (zero) are **identical to `HEAD`** on all three files. A word-level diff against `HEAD` removes **zero** visible-text tokens.
+
+7. **Browser pass, all three pages:** 5 of 5 FAQ entries render at non-zero height and expand, each new link resolves to a real page and renders violet and underlined, exactly one `h1`, zero JS errors other than the sandbox blocking `googletagmanager`, which is the proxy and not a site defect.
+
+8. `vercel.json`, `main.js`, `styles.css`, `robots.txt` and `site.webmanifest` confirmed untouched — `git diff --name-only` for the whole run lists exactly four files. `cleanUrls` intact.
+
+**Git note:** started on `main` at `origin/main`, clean tree. Three commits, pushed to `origin/main` and live via Vercel.
+
+### Deliberately NOT done
+
+- **No new page — twentieth run running.** `student accommodation` / `boarding schools` remains the standing candidate and remains blocked on item 19, with no rank or volume data. Nothing this run's research turned up justified a new page: the shut-up-building scenario belongs on the location pages that already sell into it, not on a page of its own.
+- **`australia` deliberately left without a mould FAQ**, although it was the fourth page with no route into the cluster. Its audience is national fleet, healthcare networks, aged-care providers and emergency services; a wet-season mould answer would be padding on a page whose intent is multi-site rollout. Its in-prose links (`machines`, `reseller`) are correct for that intent. **Run 21 should not add one.**
+- **No fourth, fifth, sixth or seventh location-page edit.** Three pages was the whole change set by choice; `noosa`, `sunshine-coast` and `brisbane` already answer the question and were not touched.
+- **No surface-RH or regional-humidity figure added.** See research above. The existing "under about 60%" line was reused verbatim instead.
+- **No BreadcrumbList.** Standing decision from run 18, not re-derived.
+- **No JSON-LD required-field audit.** Run 19 ran it across all 45 pages and every nested node, result clean, and recorded that it should not be re-run unless a new node type is introduced. No new node type was introduced this run — three `Question` nodes added to existing `FAQPage` arrays.
+- **No link-reciprocity work.** Run 19 established it is the wrong metric for this site. The four pages fixed this run were fixed because the link was absent entirely from pages describing the scenario, not because it was unreciprocated.
+- **No title or meta description change.** All 45 unique and within length; without rank or CTR data this is churn. Eleventh run holding. (`restaurants` at 65 and `medical-clinics` at 63 characters are the only two titles over 60; both read well and neither is worth a speculative rewrite.)
+- **No `openingHours`, `priceRange` or `aggregateRating`.** Item 29 and item 6. Real business facts.
+- **No porous-surface claim.** Item 19. All three new answers use the established "the surfaces the light reaches" wording, which makes no claim either way about porous material.
+- **No regulation, clause, standard number or guideline edition cited.** Run 11's rule, ninth run holding.
+- **No pricing, guarantee, inspection offer or free-quote claim**, despite the competitor pattern above.
+- **No tenancy-law or insurance content.** Items 28 and the run 19 end-of-lease research.
+- **Did not reconcile** the room treatment time (item 8, seventeenth run), the coach duration conflict (item 11, fifteenth), the location-page naming question (item 15), the two pest claims (item 17), the `offices` treatment log (item 18), the unit coverage figure (item 20) or the `salons-and-beauty` compliance strip (item 23).
+- **Did not call `create_environment` or `update_environment`.** Run 18 proved the call is refused on a scheduled run with nobody present to approve it. Reported instead.
+
+### Needs owner input
+
+**Item 16 — twentieth run. Two ways to fix it, both quick.**
+- **(a) Start this routine manually with "Run now" and approve the request in that run** — the agent will re-propose adding `uvsterile.com.au`, and one tap unblocks it permanently; or
+- **(b) Do it in settings:** cloud environment menu in the session title bar → **Edit** → **Network access** → add `uvsterile.com.au` under **Allowed domains**, leaving **Allow package managers** ticked. https://code.claude.com/docs/en/cloud-environments#network-access
+
+**The first job once this is done is to diff live against the repo**, and specifically to confirm run 17's mobile-menu fix actually reached production (item 27).
+
+**Item 19 — tenth run, still the highest-value item here.** `gyms-and-fitness` tells gym operators that *"UV-C penetrates the porous interior of gloves, shoes, and pads where wiping cannot reach."* The Australian Commission on Safety and Quality in Health Care states UV is **not suitable for porous surfaces**, and the only UV-C parvovirus surface study found reports sharply reduced efficacy on porous material. One of those is wrong on a live commercial page, and `aged-care` and `sunshine-coast` carry softer versions of the same claim. **What the agent needs:** what the unit actually achieves on porous items, in whatever terms are defensible. **What it unlocks:** correct wording on three live pages, mattress/cushion/soft-furnishing content on six more, the `student accommodation` page queued since run 15, and the `sports-clubs`→`gyms-and-fitness` link held back since run 19.
+
+**Item 11 — sixteenth run, still the cheapest item on this list.** `coaches-and-buses` headlines "A full coach, clean in 60 seconds"; `fleet-vehicles` states "Coach: 3-4 minutes" in copy and in FAQ schema. **Which number is right?** One of them is wrong on a live page.
+
+**Item 29 — what are your opening hours?** Every `LocalBusiness` node on the site is missing `openingHours`, which Google uses for local results. It is a one-line answer from you and the agent can then add it everywhere. "Mon-Fri 7am-5pm, Sat by arrangement", or whatever is true — including "24/7 for outbreak callouts" if that is the case.
+
+**Item 30 (new) — do you want to publish a free inspection or free quote offer?** Every Sunshine Coast mould competitor the research turned up leads with "free inspection" or "free quote" as the standard opening offer, and run 18 recorded the same pattern at Electrodry. The site asks people to call for a quote without saying what the quote stage costs or commits them to. If a free quote or inspection is already what happens in practice, saying so on the location and mould pages is a straightforward conversion win — but it is a commercial commitment, so the agent will not write it. One line from you is enough.
+
+**Item 27 — still worth two minutes on your phone.** Tap the hamburger on any page. The menu should slide in from the right and close when you tap a link. Verified correct in the repo and in a local browser; only production is unconfirmed.
+
+**Item 28 — does the business want to say anything about insurance and mould exclusions?** Unchanged from run 18.
+
+Items 2, 3, 7, 9, 10, 12, 13, 14, 17, 18, 20, 23, 24, 25 and 26 all stand with **no action taken**. See runs 1-19.
+
+### Suggested next run
+
+1. **Do not repeat these — they are settled above:** the 390px mobile overflow (false positive, measured three ways, closed after four runs), the JSON-LD required-field audit (clean, discharged by run 19), link reciprocity as a metric, the surface-RH threshold hunt, a regional humidity figure, the bleach/vinegar comparison (already correct on `mould-treatment`), and a mould FAQ on `australia`.
+2. **Carry these measurement rules forward:** append to JSON-LD in the file's own compact format rather than re-serialising; give every new in-prose link *outside a FAQ answer or article body* the `var(--uv)` inline style (FAQ-answer links are already styled — check, don't assume); measure mobile overflow with `window.scrollX` after an attempted horizontal scroll, **not** `scrollWidth - clientWidth`; assert on every regex anchor before writing a file.
+3. **The four remaining 4-FAQ location pages are the thin-content candidates** (`noosa`, `sunshine-coast`, `brisbane`, `australia`), not the industry pages. `noosa`/`sunshine-coast`/`brisbane` are the three strongest local-intent pages on the site and sit at the site's minimum FAQ count.
+4. **Clusters still unsampled for several runs:** `offices`, `restaurants`, `medical-clinics`, `schools`, `funeral-homes`, `places-of-worship`, plus `real-estate` and `rental-properties` (5 and 6 FAQs, flagged by run 19 and still not researched).
+5. **If item 19 comes back answered, drop everything else and do that first.** If item 29 comes back answered, adding `openingHours` across 39 nodes is a mechanical, low-risk win.
+6. **If item 16 comes back done**, diff live against the repo before anything else.
+
+---
+
 ## 2026-12-20 — Run 19
 
 ### Researched
